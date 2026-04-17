@@ -7,7 +7,7 @@ typedef struct {
     float real;
     float imag;
 } Complex;
-
+extern void vectorized_reorder(Complex* x, int N, int log2N);
 // ---- Recursive FFT ----
 void recursive_fft(Complex* x, int N) {
     if (N <= 1) return;
@@ -40,7 +40,7 @@ void recursive_fft(Complex* x, int N) {
 }
 
 // ---- Bit Reversal ----
-int bit_reverse(int x, int log2N) {
+ int bit_reverse(int x, int log2N) {
     int result = 0;
     for (int i = 0; i < log2N; i++) {
         result = (result << 1) | (x & 1);
@@ -50,7 +50,7 @@ int bit_reverse(int x, int log2N) {
 }
 
 // ---- Array Reorder ----
-void reorder_array(Complex* x, int N, int log2N) {
+/*void reorder_array(Complex* x, int N, int log2N) {
     for (int i = 0; i < N; i++) {
         int j = bit_reverse(i, log2N);
         if (j > i) {
@@ -59,11 +59,10 @@ void reorder_array(Complex* x, int N, int log2N) {
             x[j] = tmp;
         }
     }
-}
-
+}*/
 // ---- Iterative FFT ----
 void iterative_fft(Complex* x, int N, int log2N) {
-    reorder_array(x, N, log2N);
+    vectorized_reorder(x, N, log2N);
 
     for (int stage = 1; stage <= log2N; stage++) {
         int group_size = 1 << stage;
@@ -107,7 +106,6 @@ void print_twiddle(int N) {
     }
     printf("\n");
 }
-
 void print_reorder(int N) {
     printf("Array Reordering for N=%d:\n", N);
     Complex x[N];
@@ -118,7 +116,7 @@ void print_reorder(int N) {
     int log2N = 0;
     int tmp = N;
     while (tmp > 1) { log2N++; tmp >>= 1; }
-    reorder_array(x, N, log2N);
+    vectorized_reorder(x, N, log2N);
     printf("Reordered indices: [");
     for (int i = 0; i < N; i++) {
         if (i < N-1) printf("%.0f,", x[i].real);

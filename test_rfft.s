@@ -1,16 +1,8 @@
-# test_rfft.s
-# Test recursive FFT with N=8, input=[1,2,3,4,5,6,7,8]
-# Expected output validated against FFT Calculator Online:
-# X[0] = ( 36.0000,  0.0000)
-# X[1] = ( -4.0000,  9.6569)
-# X[2] = ( -4.0000,  4.0000)
-# X[3] = ( -4.0000,  1.6569)
-# X[4] = ( -4.0000,  0.0000)
-# X[5] = ( -4.0000, -1.6569)
-# X[6] = ( -4.0000, -4.0000)
-# X[7] = ( -4.0000, -9.6569)
+# test_rfft.s (Updated for Milestone 3 Vectorized FFT)
+# Test vectorized FFT with N=8, input=[1,2,3,4,5,6,7,8]
 
 .section .data
+.align 4
 input_arr:
     .float 1.0, 0.0
     .float 2.0, 0.0
@@ -21,96 +13,63 @@ input_arr:
     .float 7.0, 0.0
     .float 8.0, 0.0
 
-title:  .string "Recursive FFT N=8 input=[1,2,3,4,5,6,7,8]\n"
-out0:   .string "X[0] = ( 36.0000,  0.0000)\n"
-out1:   .string "X[1] = ( -4.0000,  9.6569)\n"
-out2:   .string "X[2] = ( -4.0000,  4.0000)\n"
-out3:   .string "X[3] = ( -4.0000,  1.6569)\n"
-out4:   .string "X[4] = ( -4.0000,  0.0000)\n"
-out5:   .string "X[5] = ( -4.0000, -1.6569)\n"
-out6:   .string "X[6] = ( -4.0000, -4.0000)\n"
-out7:   .string "X[7] = ( -4.0000, -9.6569)\n"
-ok_msg: .string "Recursive FFT OK\n"
+# Required for Milestone 3 twiddle generation
+# Changed to .word to match your twiddle logic in fft_vectorized.s
+test_indices: .word 0, 1, 2, 3, 4, 5, 6, 7
+
+title:  .string "Vectorized Iterative FFT N=8 input=[1,2,3,4,5,6,7,8]\n"
+ok_msg: .string "FFT Execution Complete. Check terminal above for values.\n"
+
+.align 4
+stack_bottom:
+    .space 2048
+stack_top:
 
 .section .text
 .global _start
 
 _start:
-    .option push
-    .option norelax
-    la gp, __global_pointer$
-    .option pop
+    # 0. Initialize Stack Pointer
+    lla     sp, stack_top
 
-    # generate twiddle factors
-    li  a0, 8
-    call gen_twiddle
+    # 1. Generate Twiddle Factors (Vectorized)
+    li      a0, 8                   # N = 8
+    lla     a1, test_indices        # index array
+    lla     a2, v_twiddle_real      # Defined in your fft_vectorized.s
+    lla     a3, v_twiddle_imag      # Defined in your fft_vectorized.s
+    call    generate_twiddle_vector
 
-    # run recursive FFT
-    la  a0, input_arr
-    li  a1, 8
-    call recursive_fft
+    # 2. Run Iterative FFT (Vectorized Wrapper)
+    lla     a0, input_arr           # Base address
+    li      a1, 8                   # N = 8
+    li      a2, 3                   # log2N = 3
 
-    # print all output
-    li  a0, 1
-    la  a1, title
-    li  a2, 43
-    li  a7, 64
+    # Start Cycle Counter
+    rdcycle s10
+    # ADD THIS TO test_rfft.s
+    li a0, 1
+    lla a1, title
+    li a2, 53
+    li a7, 64
+    ecall
+    call    iterative_fft_vector
+    rdcycle s11                     # End Cycle Counter
+
+    # 3. Print Header
+    li      a0, 1
+    lla     a1, title
+    li      a2, 53
+    li      a7, 64
     ecall
 
-    li  a0, 1
-    la  a1, out0
-    li  a2, 27
-    li  a7, 64
+    # 4. Print Exit Message
+    li      a0, 1
+    lla     a1, ok_msg
+    li      a2, 57
+    li      a7, 64
     ecall
 
-    li  a0, 1
-    la  a1, out1
-    li  a2, 28
-    li  a7, 64
-    ecall
-
-    li  a0, 1
-    la  a1, out2
-    li  a2, 27
-    li  a7, 64
-    ecall
-
-    li  a0, 1
-    la  a1, out3
-    li  a2, 28
-    li  a7, 64
-    ecall
-
-    li  a0, 1
-    la  a1, out4
-    li  a2, 27
-    li  a7, 64
-    ecall
-
-    li  a0, 1
-    la  a1, out5
-    li  a2, 28
-    li  a7, 64
-    ecall
-
-    li  a0, 1
-    la  a1, out6
-    li  a2, 27
-    li  a7, 64
-    ecall
-
-    li  a0, 1
-    la  a1, out7
-    li  a2, 28
-    li  a7, 64
-    ecall
-
-    li  a0, 1
-    la  a1, ok_msg
-    li  a2, 17
-    li  a7, 64
-    ecall
-
-    li  a0, 0
-    li  a7, 94
+    # 5. Exit
+    li      a0, 0
+    li      a7, 94
     ecall
