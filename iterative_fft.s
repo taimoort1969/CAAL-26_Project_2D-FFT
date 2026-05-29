@@ -100,4 +100,29 @@ ifft_k_loop:
     sw   t6, 4(t4)
 
     # odd = even - t
-    fsub.s fa
+    fsub.s fa2, ft2, ft6
+    fsub.s fa3, ft3, fa0
+    fmv.x.w t6, fa2
+    sw   t6, 0(t5)
+    fmv.x.w t6, fa3
+    sw   t6, 4(t5)
+
+    addi t3, t3, 1
+    j ifft_k_loop
+
+ifft_next_group:
+    add t2, t2, t0
+    j ifft_group_loop
+
+ifft_next_stage:
+    addi s3, s3, 1
+    j ifft_stage_loop
+
+ifft_done:
+    ld ra, 40(sp)
+    ld s0, 32(sp)
+    ld s1, 24(sp)
+    ld s2, 16(sp)
+    ld s3, 8(sp)
+    addi sp, sp, 48
+    ret

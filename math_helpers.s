@@ -163,6 +163,27 @@ gc_load:
     addi sp, sp, 32
     ret
 
+# Wrappers for libm single-precision sqrtf and logf
+.global fsqrt
+fsqrt:
+    addi sp, sp, -16
+    sd ra, 8(sp)
+    # input: fa0 (float)
+    call sqrtf
+    ld ra, 8(sp)
+    addi sp, sp, 16
+    ret
+
+.global flog
+flog:
+    addi sp, sp, -16
+    sd ra, 8(sp)
+    # input: fa0 (float)
+    call logf
+    ld ra, 8(sp)
+    addi sp, sp, 16
+    ret
+
 get_sin:
     addi sp, sp, -32
     sd ra, 24(sp)

@@ -22,9 +22,9 @@ twiddle_imag:
 # a0 = N
 gen_twiddle:
     addi sp, sp, -32
-    sw ra, 28(sp)
-    sw s0, 24(sp)
-    sw s1, 20(sp)
+    sd ra, 24(sp)
+    sd s0, 16(sp)
+    sd s1, 8(sp)
 
     mv s0, a0          # s0 = N
     li s1, 0           # s1 = k (loop counter)
@@ -59,8 +59,8 @@ twiddle_loop:
     j twiddle_loop
 
 twiddle_done:
-    lw ra, 28(sp)
-    lw s0, 24(sp)
-    lw s1, 20(sp)
+    ld ra, 24(sp)
+    ld s0, 16(sp)
+    ld s1, 8(sp)
     addi sp, sp, 32
     ret
